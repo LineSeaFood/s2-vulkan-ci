@@ -8,7 +8,12 @@
 import re, sys
 f = "/app/s2.cpp/ggml/src/ggml-vulkan/CMakeLists.txt"
 s = open(f, encoding="utf-8").read()
-for ext in ("GL_KHR_cooperative_matrix", "GL_NV_cooperative_matrix2"):
+# Disable ALL optional shader-feature detections — the fork's vendored ggml-vulkan.cpp
+# references variant shaders (coopmat *_cm1_/*_cm2_, MMQ *_q8_1) that its bundled
+# vulkan-shaders-gen doesn't actually emit. Turning every optional feature off makes the
+# .cpp fall back to base shaders that DO exist, so it builds cleanly.
+for ext in ("GL_KHR_cooperative_matrix", "GL_NV_cooperative_matrix2",
+            "GL_EXT_integer_dot_product", "GL_EXT_bfloat16"):
     s2 = re.sub(r'[ \t]*test_shader_extension_support\(\s*"' + ext + r'".*?\)\s*\n',
                 '', s, flags=re.S)
     print(("removed" if s2 != s else "NOT FOUND"), ext)
